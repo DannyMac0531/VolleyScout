@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Volley Scout</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Volley Scout</h1>
+      <p>iPad volleyball rotation, rally, and scouting tracker</p>
+    </div>
+    <div class="header-actions">
+      <button id="saveBtn" class="secondary">Save</button>
+      <button id="resetBtn" class="danger">Reset Match</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="setup">Setup</button>
+    <button class="tab" data-tab="court">Court</button>
+    <button class="tab" data-tab="rotations">Rotations</button>
+    <button class="tab" data-tab="stats">Stats</button>
+    <button class="tab" data-tab="scouting">Scouting</button>
+    <button class="tab" data-tab="log">Match Log</button>
+    <button class="tab" data-tab="heatmaps">Heat Maps</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <section id="setup" class="tab-panel active">
+      <div class="panel-grid">
+        <section class="card setup-flow-card">
+          <h2>Match Setup</h2>
+          <label>Home Team Name
+            <input id="homeName" value="Home" />
+          </label>
+          <label>Opponent Team Name
+            <input id="awayName" value="Opponent" />
+          </label>
+          <label>Who is serving first?
+            <select id="startingServer">
+              <option value="home">Home is serving</option>
+              <option value="away">Opponent is serving</option>
+            </select>
+          </label>
+          <div class="serving-receiving-banner">
+            <div>
+              <span class="tiny-label">Serving Team</span>
+              <strong id="setupServingLabel">Home</strong>
+            </div>
+            <div>
+              <span class="tiny-label">Receiving Team</span>
+              <strong id="setupReceivingLabel">Opponent</strong>
+            </div>
+          </div>
+          <label>Match Format
+            <select id="matchFormat">
+              <option value="best3">Best of 3</option>
+              <option value="best5">Best of 5</option>
+            </select>
+          </label>
+          <label>Tracking Mode
+            <select id="trackingMode">
+              <option value="quick">Quick Mode</option>
+              <option value="detailed">Detailed Mode</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Home Roster</h2>
+          <div id="homeRoster" class="roster-grid"></div>
+          <button id="addHomePlayer" class="secondary">Add Home Player</button>
+        </section>
+
+        <section class="card">
+          <h2>Opponent Roster</h2>
+          <div id="awayRoster" class="roster-grid"></div>
+          <button id="addAwayPlayer" class="secondary">Add Opponent Player</button>
+        </section>
+      </div>
+
+      <div class="panel-grid lineup-flow">
+        <section class="card">
+          <h2>1. Serving Team Rotation 1</h2>
+          <p class="hint">Enter the serving team first, in this order: back right/server, right front, middle front, left front, back left, middle back.</p>
+          <div id="servingLineupLabel" class="lineup-owner">Serving Team</div>
+          <div id="servingLineup" class="lineup-grid"></div>
+          <label>Serving Team System
+            <select id="servingSystem">
+              <option value="auto">Auto Detect</option>
+              <option value="5-1">5-1</option>
+              <option value="6-2">6-2</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>2. Receiving Team Rotation 1</h2>
+          <p class="hint">Then enter the receiving team in the same order. Volley Scout places them into serve-receive automatically.</p>
+          <div id="receivingLineupLabel" class="lineup-owner">Receiving Team</div>
+          <div id="receivingLineup" class="lineup-grid"></div>
+          <label>Receiving Team System
+            <select id="receivingSystem">
+              <option value="auto">Auto Detect</option>
+              <option value="5-1">5-1</option>
+              <option value="6-2">6-2</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Serve Receive Presets</h2>
+          <p class="hint">Presets create common receive shapes. You can drag players later and save custom formations.</p>
+          <label>Home Receive Preset
+            <select id="homePreset">
+              <option value="three">Three-Person Receive</option>
+              <option value="two">Two-Person Receive</option>
+              <option value="four">Four-Person Receive</option>
+            </select>
+          </label>
+          <label>Opponent Receive Preset
+            <select id="awayPreset">
+              <option value="three">Three-Person Receive</option>
+              <option value="two">Two-Person Receive</option>
+              <option value="four">Four-Person Receive</option>
+            </select>
+          </label>
+          <button id="startMatchBtn" class="primary big">Start / Rebuild Match</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="court" class="tab-panel">
+      <div class="scoreboard card">
+        <div class="score-team">
+          <strong id="scoreHomeName">Home</strong>
+          <span id="homeScore" class="score">0</span>
+        </div>
+        <div class="score-center">
+          <div>Set <span id="currentSet">1</span></div>
+          <div id="serveInfo">Serving: -</div>
+          <div id="rotationInfo">Rotation: -</div>
+        </div>
+        <div class="score-team">
+          <strong id="scoreAwayName">Opponent</strong>
+          <span id="awayScore" class="score">0</span>
+        </div>
+      </div>
+
+      <div class="court-layout">
+        <aside class="left-tools card">
+          <h3>Rally Controls</h3>
+          <button id="startRallyBtn" class="primary">Start Rally</button>
+          <button id="undoBtn" class="secondary">Undo Last Action</button>
+          <button id="editFormationBtn" class="secondary">Edit Receive Formation</button>
+          <button id="saveFormationBtn" class="secondary">Save Custom Formation</button>
+          <div class="receive-switcher">
+            <h4>Receive Shape</h4>
+            <button id="useThreeReceiveBtn" class="secondary">3-Person Receive</button>
+            <button id="useTwoReceiveBtn" class="secondary">2-Person Receive</button>
+            <button id="useFourReceiveBtn" class="secondary">4-Person Receive</button>
+          </div>
+          <button id="subBtn" class="secondary">Substitution</button>
+          <button id="timeoutBtn" class="secondary">Timeout View</button>
+          <button id="endSetBtn" class="secondary">End Set</button>
+          <div class="step-box">
+            <h4>Current Step</h4>
+            <p id="currentPrompt">Start a match from Setup.</p>
+          </div>
+          <div id="actionButtons" class="action-buttons"></div>
+        </aside>
+
+        <section class="court-card card">
+          <div id="courtSurface" class="court-surface">
+            <svg id="lineLayer"></svg>
+            <div class="court-half opponent-half">
+              <div class="zone z4" data-zone="4">4</div>
+              <div class="zone z3" data-zone="3">3</div>
+              <div class="zone z2" data-zone="2">2</div>
+              <div class="zone z5" data-zone="5">5</div>
+              <div class="zone z6" data-zone="6">6</div>
+              <div class="zone z1" data-zone="1">1</div>
+            </div>
+            <div class="net">NET</div>
+            <div class="court-half home-half">
+              <div class="zone z4" data-zone="4">4</div>
+              <div class="zone z3" data-zone="3">3</div>
+              <div class="zone z2" data-zone="2">2</div>
+              <div class="zone z5" data-zone="5">5</div>
+              <div class="zone z6" data-zone="6">6</div>
+              <div class="zone z1" data-zone="1">1</div>
+            </div>
+            <div id="playersLayer"></div>
+          </div>
+        </section>
+
+        <aside class="right-tools card">
+          <h3>Last Rally</h3>
+          <div id="lastRallySummary" class="summary-box">No rally saved yet.</div>
+          <h3>Live Snapshot</h3>
+          <div id="liveStats" class="summary-box">Stats will appear after rallies are saved.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="rotations" class="tab-panel">
+      <div class="card">
+        <h2>Rotations</h2>
+        <p class="hint">Each card shows the generated official rotation plus volleyball-aware notes.</p>
+        <div id="rotationCards" class="rotation-cards"></div>
+      </div>
+    </section>
+
+    <section id="stats" class="tab-panel">
+      <div class="card">
+        <h2>Team Stats</h2>
+        <div id="statsContent"></div>
+      </div>
+    </section>
+
+    <section id="scouting" class="tab-panel">
+      <div class="card">
+        <h2>Opponent Scouting</h2>
+        <div id="scoutingContent"></div>
+      </div>
+    </section>
+
+    <section id="log" class="tab-panel">
+      <div class="card">
+        <h2>Match Log</h2>
+        <div id="matchLog"></div>
+      </div>
+    </section>
+
+    <section id="heatmaps" class="tab-panel">
+      <div class="card">
+        <h2>Heat Maps</h2>
+        <p class="hint">Simple point map from saved rallies. Filters can be expanded later.</p>
+        <label>Action Type
+          <select id="heatFilter">
+            <option value="all">All</option>
+            <option value="serve">Serve Targets</option>
+            <option value="pass">Pass Locations</option>
+            <option value="attack">Attack End Locations</option>
+          </select>
+        </label>
+        <div id="heatCourt" class="heat-court"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab-panel">
+      <div class="card">
+        <h2>Settings</h2>
+        <label>
+          <input type="checkbox" id="alignmentWarnings" checked />
+          Show basic overlap / alignment warnings
+        </label>
+        <label>
+          <input type="checkbox" id="autoRating" checked />
+          Auto-calculate pass rating
+        </label>
+        <label>
+          <input type="checkbox" id="showSuggestions" checked />
+          Show timeout and play suggestions
+        </label>
+        <button id="downloadJsonBtn" class="secondary">Download Backup JSON</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="closeModal" class="modal-close">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
